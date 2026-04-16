@@ -1,0 +1,10 @@
+/* Reset App.css to prevent clashes with index.css */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+}
