@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, MapPin, Menu } from 'lucide-react';
+import { Search, ShoppingCart, MapPin, Menu, User, ChevronDown } from 'lucide-react';
 
 const Navbar = ({ cartCount }) => {
   const [query, setQuery] = useState('');
@@ -16,28 +16,30 @@ const Navbar = ({ cartCount }) => {
     <header className="amz-header">
       <nav className="nav-primary">
         {/* Logo */}
-        <Link to="/" className="nav-logo">amazon<span>.in</span></Link>
+        <Link to="/" className="nav-logo">EXCELLENCE<span>.store</span></Link>
 
         {/* Delivery Location */}
         <div className="nav-address">
-          <MapPin size={16} />
+          <MapPin size={18} />
           <div>
-            <small>Deliver to Namith</small>
+            <small>Deliver to</small>
             <strong>Mumbai 400001</strong>
           </div>
         </div>
 
         {/* Search */}
         <form className="nav-search" onSubmit={onSearch}>
-          <div className="search-cat">All</div>
+          <div className="search-cat">
+            All Collections <ChevronDown size={14} style={{ marginLeft: '4px' }} />
+          </div>
           <input
             type="text"
-            placeholder="Search Amazon.in"
+            placeholder="Search for premium products..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <button type="submit" className="search-btn">
-            <Search size={20} color="#333" />
+            <Search size={22} />
           </button>
         </form>
 
@@ -45,17 +47,17 @@ const Navbar = ({ cartCount }) => {
         <div className="nav-tools">
           <div className="nav-tool">
             <small>Hello, Namith</small>
-            <strong>Account &amp; Lists</strong>
+            <strong style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              Account <ChevronDown size={14} />
+            </strong>
           </div>
           <Link to="/orders" className="nav-tool">
-            <small>Returns</small>
-            <strong>&amp; Orders</strong>
+            <small>View</small>
+            <strong>Orders</strong>
           </Link>
           <Link to="/cart" className="nav-cart-btn">
-            <div style={{ position: 'relative' }}>
-              <ShoppingCart size={32} />
-              <span className="cart-badge">{cartCount > 0 ? cartCount : 0}</span>
-            </div>
+            <ShoppingCart size={28} />
+            {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
             <strong>Cart</strong>
           </Link>
         </div>
@@ -63,13 +65,16 @@ const Navbar = ({ cartCount }) => {
 
       {/* Secondary bar */}
       <div className="nav-secondary">
-        <button onClick={() => navigate('/')}><Menu size={16} />&nbsp;All</button>
+        <button className="nav-menu-btn" onClick={() => navigate('/')}>
+          <Menu size={20} />
+          <strong>All</strong>
+        </button>
         <Link to="/?search=Laptops">Laptops</Link>
         <Link to="/?search=Phones">Smartphones</Link>
         <Link to="/?search=Audio">Audio Gear</Link>
-        <Link to="/?search=Home">Home</Link>
-        <Link to="/orders">Orders</Link>
-        <Link to="/wishlist">Wishlist</Link>
+        <Link to="/?search=Home">Home Essentials</Link>
+        <Link to="/wishlist">My Wishlist</Link>
+        <Link to="/orders">History</Link>
       </div>
     </header>
   );

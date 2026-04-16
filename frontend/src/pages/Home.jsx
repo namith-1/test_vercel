@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { productApi, wishlistApi } from '../api/api';
 import ProductCard from '../components/ProductCard';
 import Hero from '../components/Hero';
+import { Loader2, PackageSearch } from 'lucide-react';
 
 const Home = ({ onAddToCart }) => {
   const [products, setProducts] = useState([]);
@@ -23,7 +24,6 @@ const Home = ({ onAddToCart }) => {
       });
       
       const data = response.data;
-      // CRITICAL FIX: The API returns { products, totalCount, page, totalPages }
       if (pageNum === 1) {
         setProducts(data.products || []);
       } else {
@@ -53,13 +53,19 @@ const Home = ({ onAddToCart }) => {
   const handleAddToWishlist = async (id) => {
     try {
       await wishlistApi.addItem(id);
-      alert('Added to wishlist!');
     } catch (err) {
       console.error(err);
     }
   };
 
-  if (loading && page === 1) return <div className="loading-shimmer">Loading Top Excellence...</div>;
+  if (loading && page === 1) {
+    return (
+      <div className="loading-shimmer">
+        <Loader2 className="animate-spin" size={40} />
+        <span style={{ marginLeft: '12px' }}>Curating your excellence...</span>
+      </div>
+    );
+  }
 
   const categories = [...new Set(products.map(p => p.category))];
 
@@ -70,39 +76,45 @@ const Home = ({ onAddToCart }) => {
       <div className="home-content">
         {searchTerm ? (
           <div className="search-results">
-            <h2 className="section-title">Results for "{searchTerm}"</h2>
-            <div className="product-grid">
-              {products.map(p => (
-                <ProductCard 
-                  key={p.id} 
-                  product={p} 
-                  onAddToCart={onAddToCart} 
-                  onAddToWishlist={handleAddToWishlist}
-                />
-              ))}
-            </div>
+            <h1 className="section-title">Found for "{searchTerm}"</h1>
+            {products.length > 0 ? (
+              <div className="product-row">
+                {products.map(p => (
+                  <ProductCard 
+                    key={p.id} 
+                    product={p} 
+                    onAddToCart={onAddToCart} 
+                    onAddToWishlist={handleAddToWishlist}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <PackageSearch size={64} style={{ marginBottom: '20px', color: 'var(--text-muted)' }} />
+                <h2>No items matched your search</h2>
+                <p>Try adjusting your keywords or categories.</p>
+              </div>
+            )}
           </div>
         ) : (
           <>
             {categories.map(cat => (
               <section key={cat} className="category-section">
                 <div className="section-header">
-                  <h2 className="section-title">{cat} Highlights</h2>
-                  <span className="see-all-link">See all</span>
+                  <h2 className="section-title">{cat}</h2>
+                  <span className="see-all-link">Browse All →</span>
                 </div>
-                <div className="product-scroller">
-                  <div className="product-row">
-                    {products
-                      .filter(p => p.category === cat)
-                      .map(p => (
-                        <ProductCard 
-                          key={p.id} 
-                          product={p} 
-                          onAddToCart={onAddToCart} 
-                          onAddToWishlist={handleAddToWishlist}
-                        />
-                      ))}
-                  </div>
+                <div className="product-row">
+                  {products
+                    .filter(p => p.category === cat)
+                    .map(p => (
+                      <ProductCard 
+                        key={p.id} 
+                        product={p} 
+                        onAddToCart={onAddToCart} 
+                        onAddToWishlist={handleAddToWishlist}
+                      />
+                    ))}
                 </div>
               </section>
             ))}
@@ -110,7 +122,7 @@ const Home = ({ onAddToCart }) => {
             {page < totalPages && (
               <div className="load-more-container">
                 <button className="btn-load-more" onClick={loadMore} disabled={loading}>
-                  {loading ? 'Fetching Excellence...' : 'Load More Products'}
+                  {loading ? 'Fetching more...' : 'Discover More'}
                 </button>
               </div>
             )}
